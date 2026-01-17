@@ -1,0 +1,543 @@
+/* Basic theme */
+[hidden]{display:none!important}
+:root{
+  --bg:#0b0d12;
+  --card:#121625;
+  --text:#e9ecf1;
+  --muted:#a6afc2;
+  --border:rgba(255,255,255,.12);
+  --primary:#6ea8ff;
+  --danger:#ff6b6b;
+}
+html[data-theme="light"]{
+  --bg:#f7f8fb;
+  --card:#ffffff;
+  --text:#111827;
+  --muted:#6b7280;
+  --border:rgba(17,24,39,.12);
+  --primary:#2563eb;
+  --danger:#dc2626;
+}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+}
+.muted{color:var(--muted)}
+.required{color:var(--danger)}
+.hideOnSmall{display:none}
+
+/* Smooth theme transition */
+@media (prefers-reduced-motion: no-preference){
+  /* Transition on properties that change via CSS variables */
+  body,
+  .appHeader,
+  .card,
+  .taskCard,
+  .btn,
+  .input,
+  .select,
+  .badge,
+  .dayCell,
+  .taskChip,
+  .modal,
+  .toast,
+  .progressBar,
+  .check,
+  .tagSuggest,
+  .tagSuggestItem{
+    transition:
+      background-color .28s ease,
+      color .28s ease,
+      border-color .28s ease,
+      box-shadow .28s ease,
+      filter .28s ease;
+  }
+
+  /* Also smooth the subtle header tint change */
+  .appHeader{
+    transition:
+      background-color .28s ease,
+      border-color .28s ease,
+      backdrop-filter .28s ease;
+  }
+}
+
+.page{
+  width:min(1100px,calc(100% - 32px));
+  margin:18px auto 44px;
+  display:grid;
+  gap:18px;
+}
+
+/* View flip (List ⇄ Calendar) */
+:root{ --flipDur:520ms; }
+.flipStage{ perspective:1200px; }
+.flipInner{
+  display:grid;
+  transform-style:preserve-3d;
+  will-change:transform;
+  transform:rotateY(0deg);
+  transition:transform var(--flipDur) ease-in-out;
+}
+.flipInner.isCalendar{ transform:rotateY(180deg); }
+.flipInner.isTransitioning{ pointer-events:none; }
+
+.flipFace{
+  grid-area:1/1;
+  backface-visibility:hidden;
+  transform-style:preserve-3d;
+}
+.flipFace.flipBack{ transform:rotateY(180deg); }
+
+@media (prefers-reduced-motion: reduce){
+  .flipInner{ transition:none; }
+}
+
+/* Header */
+.appHeader{
+  position:sticky;top:0;z-index:10;
+  background:rgba(0,0,0,.18);
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--border);
+}
+html[data-theme="light"] .appHeader{background:rgba(255,255,255,.70)}
+.headerRow{
+  width:min(1100px,calc(100% - 32px));
+  margin:0 auto;
+  padding:12px 0;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+}
+.appBrand{display:flex;align-items:center;gap:12px}
+.appLogo{font-size:26px}
+.appTitle{margin:0;font-size:18px;line-height:1.1}
+.appSubtitle{margin:2px 0 0;font-size:13px;color:var(--muted)}
+.headerButtons{display:flex;gap:10px;align-items:center}
+
+/* Cards */
+.card{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:14px;
+}
+.sectionTitle{margin:0;font-size:16px}
+
+/* Buttons */
+.btn{
+  border:1px solid var(--border);
+  background:transparent;
+  color:var(--text);
+  padding:10px 12px;
+  border-radius:12px;
+  cursor:pointer;
+  transition:transform .06s ease, background-color .15s ease, opacity .15s ease;
+  user-select:none;
+}
+.btn:hover{background:rgba(255,255,255,.06)}
+html[data-theme="light"] .btn:hover{background:rgba(17,24,39,.05)}
+.btn:active{transform:translateY(1px)}
+.btn:focus-visible{outline:2px solid rgba(110,168,255,.55);outline-offset:2px}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+
+.primaryBtn{background:rgba(110,168,255,.18);border-color:rgba(110,168,255,.45)}
+html[data-theme="light"] .primaryBtn{background:rgba(37,99,235,.12);border-color:rgba(37,99,235,.35)}
+.dangerBtn{background:rgba(255,107,107,.14);border-color:rgba(255,107,107,.40)}
+html[data-theme="light"] .dangerBtn{background:rgba(220,38,38,.10);border-color:rgba(220,38,38,.35)}
+.ghostBtn{}
+
+/* Inputs */
+.field{display:grid;gap:6px}
+.grow{flex:1;min-width:220px}
+.label{font-size:12px;color:var(--muted)}
+.hint{font-size:12px}
+.input,.select{
+  width:100%;
+  padding:10px 12px;
+  border-radius:12px;
+  border:1px solid var(--border);
+  background:rgba(255,255,255,.03);
+  color:var(--text);
+}
+html[data-theme="light"] .input,html[data-theme="light"] .select{background:rgba(17,24,39,.03)}
+
+/* Stats */
+.statsRow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.statsHeadline{font-weight:700}
+.statsText{margin-top:4px;font-size:13px}
+.statsButtons{display:flex;gap:8px}
+.progressBar{height:10px;border-radius:999px;background:rgba(255,255,255,.08);margin-top:12px;overflow:hidden}
+html[data-theme="light"] .progressBar{background:rgba(17,24,39,.08)}
+.progressFill{height:100%;border-radius:999px;background:var(--primary);transition:width .35s ease}
+
+/* Filters */
+.filtersRow{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+.sectionTop{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:4px 0 10px}
+
+/* Task list */
+.taskList{display:grid;gap:12px}
+.taskList[data-layout="grid"]{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.taskList[data-layout="list"]{grid-template-columns:1fr}
+
+.taskCard{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:12px;
+  display:grid;
+  gap:10px;
+  transform:translateY(6px);
+  opacity:0;
+  animation:fadeIn .22s ease forwards;
+}
+@keyframes fadeIn{to{transform:translateY(0);opacity:1}}
+.taskCard.removing{
+  overflow:hidden;max-height:0!important;opacity:0;
+  padding-top:0;padding-bottom:0;margin-top:-6px;border-width:0;
+  transition:max-height .22s ease, opacity .18s ease, padding .22s ease, margin .22s ease, border-width .22s ease;
+}
+.taskTop{display:flex;gap:10px;align-items:flex-start}
+.taskTitle{margin:0;font-weight:700;word-break:break-word}
+.taskMeta{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.taskActions{display:flex;gap:8px;justify-content:flex-end}
+
+.check{
+  width:18px;height:18px;border-radius:6px;
+  border:1px solid var(--border);
+  background:transparent;
+  margin-top:3px;
+  flex:0 0 auto;
+}
+.taskCard.done .check{background:var(--primary);border-color:var(--primary)}
+.taskCard.done .taskTitle{text-decoration:line-through;opacity:.75}
+
+.badge{
+  font-size:12px;
+  padding:4px 8px;
+  border-radius:999px;
+  border:1px solid var(--border);
+  background:rgba(255,255,255,.03);
+}
+.badgeHigh{border-color:rgba(255,107,107,.55)}
+.badgeLow{border-color:rgba(110,168,255,.45)}
+
+/* Empty */
+.emptyState{text-align:center;padding:18px 10px}
+.emptyIcon{font-size:28px}
+.emptyTitle{margin:8px 0 4px}
+
+/* Calendar */
+.calendarTop{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.calendarMonth{margin:0;font-size:16px}
+.calendarButtons{display:flex;gap:8px;align-items:center}
+.weekdays{
+  display:grid;grid-template-columns:repeat(7,1fr);
+  gap:6px;
+  font-size:12px;
+  color:var(--muted);
+  margin-bottom:8px;
+}
+.calendarGrid{
+  display:grid;
+  grid-template-columns:repeat(7,1fr);
+  gap:8px;
+  position:relative;
+}
+.dayCell{
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:8px;
+  min-height:92px;
+  background:rgba(255,255,255,.02);
+  cursor:pointer;
+}
+html[data-theme="light"] .dayCell{background:rgba(17,24,39,.02)}
+.dayCell.otherMonth{opacity:.55}
+
+/* --- Hover dla dni --- */
+.dayCell:hover{
+  transform:translateY(-1px);
+  box-shadow:0 10px 22px rgba(0,0,0,.18);
+}
+html[data-theme="light"] .dayCell:hover{
+  box-shadow:0 10px 22px rgba(17,24,39,.12);
+}
+.dateRow{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.dayNumber{
+  font-size:12px;
+  width:24px;height:24px;
+  display:grid;place-items:center;
+  border-radius:999px;
+  border:1px solid transparent;
+}
+.dayNumber.today{border-color:var(--primary);background:rgba(110,168,255,.12)}
+
+.chips{display:grid;gap:6px}
+.taskChip{
+  display:block;
+  width:100%;
+  text-align:left;
+  padding:6px 8px;
+  border-radius:10px;
+  border:1px solid var(--border);
+  background:rgba(110,168,255,.10);
+  color:var(--text);
+  font-size:12px;
+  cursor:pointer;
+}
+.taskChip:hover{
+  filter:brightness(1.05);
+  transform:translateY(-1px);
+  box-shadow:0 10px 18px rgba(0,0,0,.16);
+}
+html[data-theme="light"] .taskChip:hover{
+  box-shadow:0 10px 18px rgba(17,24,39,.10);
+}
+.taskChip.high{background:rgba(255,107,107,.12)}
+.taskChip.low{background:rgba(110,168,255,.08)}
+.taskChip.done{opacity:.65;text-decoration:line-through}
+.moreChip{font-size:12px;color:var(--muted);padding-left:4px}
+
+.undatedBox{margin-top:12px;border-top:1px solid var(--border);padding-top:12px}
+.undatedList{display:grid;gap:6px}
+
+/* Modal */
+.modalBackdrop{
+  position:fixed;inset:0;
+  background:rgba(0,0,0,.55);
+  display:grid;place-items:center;
+  padding:16px;
+}
+.modal{
+  width:min(520px,100%);
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:14px;
+}
+.modalTop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.modalBody{display:grid;gap:12px}
+.modalGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.modalFooter{display:flex;align-items:center;gap:10px;margin-top:2px}
+.spacer{flex:1}
+
+/* Toasts */
+.toastArea{position:fixed;right:14px;bottom:14px;display:grid;gap:10px;z-index:30}
+.toast{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:10px 12px;
+  min-width:220px;
+  box-shadow:0 10px 25px rgba(0,0,0,.25);
+}
+.toast.danger{border-color:rgba(255,107,107,.55)}
+
+/* Responsive */
+@media (min-width:640px){.hideOnSmall{display:inline}}
+@media (max-width:640px){
+  .modalGrid{grid-template-columns:1fr}
+  .dayCell{min-height:84px}
+}
+
+
+/* Tags */
+
+.tagCombo{
+  position: relative;
+}
+
+.tagSuggest{
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 60;
+  background: #ffffff;
+  border: 1px solid rgba(0,0,0,0.12);
+  border-radius: 12px;
+  box-shadow: 0 12px 30px rgba(0,0,0,0.16);
+  padding: 6px;
+  max-height: 200px;
+  overflow: auto;
+}
+
+.tagSuggestItem{
+  width: 100%;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  padding: 10px 10px;
+  border-radius: 10px;
+  cursor: pointer;
+  font: inherit;
+}
+
+.tagSuggestItem:hover,
+.tagSuggestItem:focus{
+  outline: none;
+  background: rgba(0,0,0,0.06);
+}
+
+.tagSuggestItem strong{
+  font-weight: 700;
+}
+
+.tagSuggestMeta{
+  display: inline-block;
+  margin-left: 8px;
+  opacity: 0.65;
+  font-size: 0.9em;
+}
+
+/* Dark dropdown */
+html[data-theme="dark"] select option{
+  background-color: #0b0d12; /* darker background */
+  color: #f3f6ff;            /* brighter option text */
+}
+
+/* ---------- Drag & Drop (Calendar) ---------- */
+.taskChip.isDragging{
+  opacity:.6;
+  transform:scale(.98);
+}
+
+.dayCell.dragOver{
+  outline:2px solid rgba(110,168,255,.55);
+  outline-offset:2px;
+  background:rgba(110,168,255,.08);
+}
+
+.undatedBox.dragOver{
+  outline:2px solid rgba(110,168,255,.55);
+  outline-offset:2px;
+  background:rgba(110,168,255,.06);
+}
+
+/* Edge highlight  */
+.calendarGrid.edgeLeftActive::before,
+.calendarGrid.edgeRightActive::after{
+  content:"";
+  position:absolute;
+  top:-6px;
+  bottom:-6px;
+  width:34px;
+  pointer-events:none;
+  border-radius:14px;
+  opacity:0;
+  transition:opacity .12s ease;
+}
+
+.calendarGrid.edgeLeftActive::before{
+  left:-6px;
+  opacity:1;
+  background:linear-gradient(90deg, rgba(110,168,255,.22), rgba(110,168,255,0));
+  box-shadow:inset 2px 0 0 rgba(110,168,255,.40);
+  animation:edgePulse 900ms ease-in-out infinite;
+}
+
+.calendarGrid.edgeRightActive::after{
+  right:-6px;
+  opacity:1;
+  background:linear-gradient(270deg, rgba(110,168,255,.22), rgba(110,168,255,0));
+  box-shadow:inset -2px 0 0 rgba(110,168,255,.40);
+  animation:edgePulse 900ms ease-in-out infinite;
+}
+
+@keyframes edgePulse{
+  0%,100%{ filter:saturate(1) brightness(1); }
+  50%{ filter:saturate(1.15) brightness(1.08); }
+}
+
+@media (prefers-reduced-motion: reduce){
+  .calendarGrid.edgeLeftActive::before,
+  .calendarGrid.edgeRightActive::after{
+    animation:none;
+  }
+}
+
+/* Undated hint */
+.undatedHint{
+  font-size:12px;
+  margin-top:4px;
+}
+
+/* Trash drop zone */
+.trashDrop{
+  width:42px;
+  height:40px;
+  display:grid;
+  place-items:center;
+  border-radius:12px;
+  border:1px solid var(--border);
+  background:rgba(255,255,255,.03);
+  color:var(--text);
+  user-select:none;
+}
+
+.trashDrop.dragOver{
+  border-color:rgba(255,107,107,.55);
+  background:rgba(255,107,107,.12);
+}
+
+/* Calendar month slide animation */
+.calendarGrid.calSlideNext{
+  animation: calSlideNext 700ms ease-out both;
+}
+.calendarGrid.calSlidePrev{
+  animation: calSlidePrev 700ms ease-out both;
+}
+
+@keyframes calSlideNext{
+  from{ transform:translateX(18px); opacity:.55; }
+  to{ transform:translateX(0); opacity:1; }
+}
+
+@keyframes calSlidePrev{
+  from{ transform:translateX(-18px); opacity:.55; }
+  to{ transform:translateX(0); opacity:1; }
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce){
+  .calendarGrid.calSlideNext,
+  .calendarGrid.calSlidePrev{
+    animation:none;
+  }
+}
+
+/*  Public holidays (Nager.Date)  */
+.holidaysTop{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.holidaysList{display:grid;gap:10px;padding:0;margin-top:12px}
+.holidayItem{
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:10px 12px;
+  background:rgba(255,255,255,.02);
+}
+html[data-theme="light"] .holidayItem{background:rgba(17,24,39,.02)}
+.holidayName{font-weight:700}
+.holidayDate{font-size:12px;margin-top:2px}
+
+.holidayDay{
+  border-color:rgba(255,107,107,.40);
+  background:rgba(255,107,107,.05);
+}
+html[data-theme="light"] .holidayDay{background:rgba(220,38,38,.04)}
+.holidayBadge{
+  font-size:12px;
+  width:22px;
+  height:22px;
+  display:grid;
+  place-items:center;
+  border-radius:999px;
+  border:1px solid rgba(255,107,107,.45);
+  background:rgba(255,107,107,.10);
+}
