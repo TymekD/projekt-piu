@@ -121,6 +121,29 @@ html[data-theme="light"] .appHeader{background:rgba(255,255,255,.70)}
 .appSubtitle{margin:2px 0 0;font-size:13px;color:var(--muted)}
 .headerButtons{display:flex;gap:10px;align-items:center}
 
+/* Feedback dropdown */
+.feedbackWrap{position:relative;display:flex;align-items:center}
+.feedbackPanel{
+  position:absolute;
+  top:calc(100% + 10px);
+  right:0;
+  width:min(380px, calc(100vw - 32px));
+  padding:14px;
+  box-shadow:0 16px 40px rgba(0,0,0,.35);
+}
+html[data-theme="light"] .feedbackPanel{box-shadow:0 16px 40px rgba(17,24,39,.18)}
+
+.feedbackTop{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px}
+.feedbackTitle{margin:0;font-size:15px}
+.feedbackHint{margin:4px 0 0;font-size:12px}
+.feedbackForm{display:grid;gap:12px}
+.feedbackActions{display:flex;justify-content:flex-end;gap:10px;margin-top:2px}
+
+/* Compact on very small screens */
+@media (max-width:560px){
+  .feedbackPanel{right:-10px}
+}
+
 /* Cards */
 .card{
   background:var(--card);
@@ -315,6 +338,9 @@ html[data-theme="light"] .taskChip:hover{
   display:grid;place-items:center;
   padding:16px;
 }
+
+/* Ensure all modal backdrops sit above header/overlays */
+.modalBackdrop{z-index:50}
 .modal{
   width:min(520px,100%);
   background:var(--card);
@@ -541,3 +567,18 @@ html[data-theme="light"] .holidayDay{background:rgba(220,38,38,.04)}
   border:1px solid rgba(255,107,107,.45);
   background:rgba(255,107,107,.10);
 }
+
+/*  Feedback results modal  */
+.feedbackResultsList{display:grid;gap:10px}
+.feedbackResultItem{
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:10px 12px;
+  background:rgba(255,255,255,.03);
+}
+html[data-theme="light"] .feedbackResultItem{background:rgba(17,24,39,.03)}
+.feedbackResultTop{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.feedbackResultName{font-weight:700}
+.feedbackResultTime{font-size:12px}
+.feedbackResultMeta{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;font-size:12px}
+.feedbackResultProblem{margin-top:8px;white-space:pre-wrap}

@@ -22,6 +22,53 @@
         <button id="viewBtn" class="btn ghostBtn" type="button" aria-label="Toggle calendar view">
           🗓 <span class="hideOnSmall">Calendar</span>
         </button>
+
+        <div class="feedbackWrap">
+          <button id="feedbackBtn" class="btn ghostBtn" type="button" aria-haspopup="dialog" aria-expanded="false">
+            📝 <span class="hideOnSmall">Issue feedback</span>
+          </button>
+
+          <div id="feedbackPanel" class="feedbackPanel card" hidden>
+            <div class="feedbackTop">
+              <div>
+                <h2 class="feedbackTitle">Issue feedback</h2>
+                <p class="muted feedbackHint">Send a quick report (saved only in your browser).</p>
+              </div>
+              <button id="feedbackCloseBtn" class="btn ghostBtn" type="button" aria-label="Close feedback form">✕</button>
+            </div>
+
+            <form id="feedbackForm" class="feedbackForm" novalidate>
+              <label class="field">
+                <span class="label">Email <span class="required">*</span></span>
+                <input id="fbEmail" class="input" type="email" autocomplete="email" placeholder="name@example.com" required />
+                <span class="hint muted">We validate the email format (e.g., name@example.com).</span>
+              </label>
+
+              <label class="field">
+                <span class="label">Phone number <span class="muted">(optional)</span></span>
+                <input id="fbPhone" class="input" type="tel" autocomplete="tel" placeholder="+48 123 456 789" />
+                <span class="hint muted">Allowed: digits, spaces, +, -, parentheses.</span>
+              </label>
+
+              <label class="field">
+                <span class="label">Name <span class="required">*</span></span>
+                <input id="fbName" class="input" type="text" autocomplete="name" placeholder="Your name" required />
+              </label>
+
+              <label class="field">
+                <span class="label">Problem (rectangle size) <span class="required">*</span></span>
+                <textarea id="fbProblem" class="input" rows="3" placeholder="Describe the problem with rectangle size..." required></textarea>
+              </label>
+
+              <div class="feedbackActions">
+                <button class="btn ghostBtn" type="button" id="feedbackCancelBtn">Cancel</button>
+                <button class="btn ghostBtn" type="button" id="feedbackResultsBtn">Show results</button>
+                <button class="btn primaryBtn" type="submit">Send feedback</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
         <button id="themeBtn" class="btn ghostBtn" type="button" aria-label="Toggle theme">
           🌙 <span class="hideOnSmall">Theme</span>
         </button>
@@ -208,6 +255,26 @@
           <button class="btn primaryBtn" type="submit" id="saveBtn">Save</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Feedback results (for showing to teacher) -->
+  <div id="feedbackResultsBackdrop" class="modalBackdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="feedbackResultsTitle">
+      <div class="modalTop">
+        <h2 id="feedbackResultsTitle" class="sectionTitle">Issue feedback results</h2>
+        <button id="feedbackResultsCloseBtn" class="btn ghostBtn" type="button" aria-label="Close feedback results">✖</button>
+      </div>
+
+      <div class="modalBody" id="feedbackResultsBody">
+        <div class="muted" id="feedbackResultsEmpty">No feedback submitted in this session yet.</div>
+        <div id="feedbackResultsList" class="feedbackResultsList" hidden></div>
+      </div>
+
+      <div class="modalFooter">
+        <div class="spacer"></div>
+        <button id="feedbackResultsOkBtn" class="btn primaryBtn" type="button">OK</button>
+      </div>
     </div>
   </div>
 

@@ -58,6 +58,6 @@ export function saveHolidays(countryCode, year, items){
     safe[key] = { items: Array.isArray(items) ? items : [], savedAt: Date.now() };
     localStorage.setItem(KEY_HOLIDAYS, JSON.stringify(safe));
   } catch {
-    // ignore storage failures
+    // ignore storage failures 
   }
 }

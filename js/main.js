@@ -28,6 +28,16 @@ const themeBtn = el("themeBtn");
 const layoutBtn = el("layoutBtn");
 const addBtn = el("addBtn");
 
+const feedbackBtn = el("feedbackBtn");
+const feedbackPanel = el("feedbackPanel");
+const feedbackCloseBtn = el("feedbackCloseBtn");
+const feedbackCancelBtn = el("feedbackCancelBtn");
+const feedbackForm = el("feedbackForm");
+const fbEmail = el("fbEmail");
+const fbPhone = el("fbPhone");
+const fbName = el("fbName");
+const fbProblem = el("fbProblem");
+
 const prevMonthBtn = el("prevMonthBtn");
 const nextMonthBtn = el("nextMonthBtn");
 const calendarAddBtn = el("calendarAddBtn");
@@ -107,6 +117,107 @@ ensureHolidaysForYear(getCalendarYear());
 /*  top buttons  */
 addBtn.addEventListener("click", () => openModal("add"));
 calendarAddBtn.addEventListener("click", () => openModal("add"));
+
+/*  feedback form (dropdown in header)  */
+const FEEDBACK_KEY = "planner_feedback_v1";
+
+function isValidEmail(v){
+  const s = String(v || "").trim();
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s);
+}
+
+function isValidPhone(v){
+  const s = String(v || "").trim();
+  if (!s) return true; // optional
+  if (!/^[0-9+()\-\s]+$/.test(s)) return false;
+  const digits = s.replace(/\D/g, "");
+  return digits.length >= 7 && digits.length <= 15;
+}
+
+function setFeedbackOpen(open){
+  if (!feedbackBtn || !feedbackPanel) return;
+  feedbackPanel.hidden = !open;
+  feedbackBtn.setAttribute("aria-expanded", String(open));
+  if (open) window.setTimeout(() => fbEmail?.focus(), 0);
+}
+
+function toggleFeedback(){
+  if (!feedbackPanel) return;
+  setFeedbackOpen(feedbackPanel.hidden);
+}
+
+function closeFeedback(){
+  setFeedbackOpen(false);
+}
+
+function saveFeedback(payload){
+  try{
+    const raw = localStorage.getItem(FEEDBACK_KEY);
+    const arr = raw ? JSON.parse(raw) : [];
+    const safe = Array.isArray(arr) ? arr : [];
+    safe.unshift(payload);
+    localStorage.setItem(FEEDBACK_KEY, JSON.stringify(safe.slice(0, 50)));
+  } catch {
+    // ignore
+  }
+}
+
+if (feedbackBtn && feedbackPanel){
+  feedbackBtn.addEventListener("click", toggleFeedback);
+  feedbackCloseBtn?.addEventListener("click", closeFeedback);
+  feedbackCancelBtn?.addEventListener("click", closeFeedback);
+
+  // Close when clicking outside
+  document.addEventListener("click", (e) => {
+    if (feedbackPanel.hidden) return;
+    const t = e.target;
+    if (feedbackPanel.contains(t) || feedbackBtn.contains(t)) return;
+    closeFeedback();
+  });
+
+  // Close on Escape
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !feedbackPanel.hidden) closeFeedback();
+  });
+
+  feedbackForm?.addEventListener("submit", (e) => {
+    e.preventDefault();
+
+    const email = String(fbEmail?.value || "").trim();
+    const phone = String(fbPhone?.value || "").trim();
+    const name = String(fbName?.value || "").trim();
+    const problem = String(fbProblem?.value || "").trim();
+
+    if (!email || !isValidEmail(email)){
+      toast("Please enter a valid email address", true);
+      fbEmail?.focus();
+      return;
+    }
+
+    if (!isValidPhone(phone)){
+      toast("Phone number format looks wrong", true);
+      fbPhone?.focus();
+      return;
+    }
+
+    if (!name){
+      toast("Please enter your name", true);
+      fbName?.focus();
+      return;
+    }
+
+    if (!problem){
+      toast("Please describe the problem", true);
+      fbProblem?.focus();
+      return;
+    }
+
+    saveFeedback({ email, phone, name, problem, createdAt: Date.now() });
+    toast("Thanks! Feedback saved locally");
+    feedbackForm.reset();
+    closeFeedback();
+  });
+}
 
 if (holidaysBtn){
   holidaysBtn.addEventListener("click", () => ensureHolidaysForYear(getCalendarYear()));
@@ -535,4 +646,125 @@ form.addEventListener("submit", (e) => {
       refresh();
     });
   }
+})();
+
+/*  Feedback results popup */
+(() => {
+  const resultsBtn = document.getElementById("feedbackResultsBtn");
+  const backdrop = document.getElementById("feedbackResultsBackdrop");
+  const closeBtn = document.getElementById("feedbackResultsCloseBtn");
+  const okBtn = document.getElementById("feedbackResultsOkBtn");
+  const list = document.getElementById("feedbackResultsList");
+  const empty = document.getElementById("feedbackResultsEmpty");
+
+  if (!resultsBtn || !backdrop || !list || !empty) return;
+
+  function readFeedback(){
+    try{
+      const raw = localStorage.getItem(FEEDBACK_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function fmtTime(ts){
+    const t = Number(ts);
+    if (!Number.isFinite(t)) return "";
+    try{
+      return new Date(t).toLocaleString();
+    } catch {
+      return "";
+    }
+  }
+
+  function E(s=""){
+    return String(s)
+      .replaceAll("&","&amp;")
+      .replaceAll("<","&lt;")
+      .replaceAll(">","&gt;")
+      .replaceAll('"',"&quot;")
+      .replaceAll("'","&#039;");
+  }
+
+  function render(){
+    const items = readFeedback();
+
+    if (!items.length){
+      empty.hidden = false;
+      list.hidden = true;
+      list.innerHTML = "";
+      return;
+    }
+
+    empty.hidden = true;
+    list.hidden = false;
+
+    list.innerHTML = items.map((it, idx) => {
+      const name = E(it?.name || "");
+      const email = E(it?.email || "");
+      const phone = E(it?.phone || "");
+      const problem = E(it?.problem || "");
+      const time = E(fmtTime(it?.createdAt));
+      return `
+        <div class="feedbackResultItem">
+          <div class="feedbackResultTop">
+            <div class="feedbackResultName">${name || "(no name)"}</div>
+            <div class="muted feedbackResultTime">${time ? time : `#${idx+1}`}</div>
+          </div>
+          <div class="feedbackResultMeta muted">
+            <div><strong>Email:</strong> ${email || "-"}</div>
+            <div><strong>Phone:</strong> ${phone || "-"}</div>
+          </div>
+          <div class="feedbackResultProblem">${problem || "-"}</div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function open(){
+    render();
+    backdrop.hidden = false;
+    window.setTimeout(() => okBtn?.focus(), 0);
+  }
+
+  function close(){
+    backdrop.hidden = true;
+  }
+
+  resultsBtn.addEventListener("click", open);
+  closeBtn?.addEventListener("click", close);
+  okBtn?.addEventListener("click", close);
+
+  // Click outside closes
+  backdrop.addEventListener("click", (e) => {
+    if (e.target === backdrop) close();
+  });
+
+  // Escape closes
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !backdrop.hidden) close();
+  });
+})();
+
+/*  Feedback results:  */
+(() => {
+  const resultsBtn = document.getElementById("feedbackResultsBtn");
+  if (!resultsBtn) return;
+
+  resultsBtn.addEventListener("click", () => {
+    try{
+      if (typeof closeFeedback === "function") closeFeedback();
+      else if (typeof setFeedbackOpen === "function") setFeedbackOpen(false);
+      else {
+        const panel = document.getElementById("feedbackPanel");
+        if (panel) panel.hidden = true;
+        const btn = document.getElementById("feedbackBtn");
+        btn?.setAttribute("aria-expanded", "false");
+      }
+    } catch {
+      // ignore
+    }
+  }, true);
 })();

@@ -233,7 +233,7 @@ export function getFilteredSortedItems() {
       return (b.createdAt - a.createdAt);
     }
 
-    // sort === "date" (default): earliest due first, undated last
+    // sort === "date": earliest due first, undated last
     const da = a.dueDate ? Date.parse(a.dueDate) : Number.POSITIVE_INFINITY;
     const db = b.dueDate ? Date.parse(b.dueDate) : Number.POSITIVE_INFINITY;
     if (da !== db) return da - db;
